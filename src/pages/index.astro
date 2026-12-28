@@ -1,16 +1,147 @@
 ---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+
+const featuredShots = await getCollection("gallery", ({ data }) => data.featured);
+const latestPosts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const latestPost = latestPosts[0];
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Astro Log — Home">
+  <section class="intro card">
+    <h1 class="display">Astro Log</h1>
+    <p class="body muted">
+      Astrophotography images, technique notes, and my current imaging rig.
+    </p>
+  </section>
+
+  {featuredShots.length > 0 && (
+    <section class="section">
+      <div class="section-header">
+        <h2 class="h1">Featured</h2>
+        <a href="/gallery" class="small">View all shots →</a>
+      </div>
+      <div class="grid">
+        {featuredShots.map((shot) => (
+          <article class="card shot-card">
+            {shot.data.image ? (
+              <Image
+                src={shot.data.image}
+                alt={shot.data.alt}
+                class="shot-img"
+                widths={[480, 960]}
+                sizes="(max-width: 768px) 100vw, 50vw"
+              />
+            ) : (
+              <div class="shot-placeholder data">NO IMAGE YET</div>
+            )}
+            <div class="shot-meta">
+              <h3 class="h2">{shot.data.title}</h3>
+              <dl class="spec-list data">
+                <div><dt>Target</dt><dd>{shot.data.target}</dd></div>
+                <div><dt>Date</dt><dd>{formatDate(shot.data.date)}</dd></div>
+                <div><dt>Kit</dt><dd>{shot.data.kit}</dd></div>
+                <div><dt>Integration</dt><dd>{shot.data.integration}</dd></div>
+              </dl>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {latestPost && (
+    <section class="section">
+      <div class="section-header">
+        <h2 class="h1">Latest Post</h2>
+        <a href="/blog" class="small">All posts →</a>
+      </div>
+      <article class="card">
+        <p class="data muted post-date">{formatDate(latestPost.data.date)}</p>
+        <h3 class="h2">
+          <a href={`/blog/${latestPost.id}`}>{latestPost.data.title}</a>
+        </h3>
+        <p class="body muted">{latestPost.data.summary}</p>
+      </article>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-bottom: var(--space-8);
+  }
+  .intro h1 {
+    margin: 0 0 var(--space-2) 0;
+  }
+  .muted {
+    color: var(--ink-muted);
+    margin: 0;
+  }
+  .section {
+    margin-bottom: var(--space-8);
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .section-header h2 {
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-4);
+  }
+  .shot-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .shot-img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+  }
+  .shot-placeholder {
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+    background-color: var(--surface-100);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    color: var(--ink-muted);
+  }
+  .shot-meta h3 {
+    margin: 0 0 var(--space-2) 0;
+  }
+  .spec-list {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2) var(--space-4);
+  }
+  .spec-list dt {
+    color: var(--ink-muted);
+  }
+  .spec-list dd {
+    margin: 0;
+    color: var(--ink);
+  }
+  .post-date {
+    margin: 0 0 var(--space-1) 0;
+  }
+  article h3 {
+    margin: 0 0 var(--space-2) 0;
+  }
+</style>

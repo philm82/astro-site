@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const rig = [
+  { label: "Telescope / Lens", value: "TBD" },
+  { label: "Camera", value: "TBD" },
+  { label: "Mount", value: "TBD" },
+  { label: "Guiding", value: "TBD" },
+  { label: "Filters", value: "TBD" },
+  { label: "Software", value: "TBD" },
+];
+---
+
+<BaseLayout title="Equipment — Astro Log">
+  <h1 class="h1 page-title">Equipment</h1>
+  <section class="card">
+    <dl class="rig-list">
+      {rig.map((item) => (
+        <div class="rig-row">
+          <dt class="small muted">{item.label}</dt>
+          <dd class="data">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title {
+    margin: 0 0 var(--space-4) 0;
+  }
+  .rig-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .rig-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .rig-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .muted {
+    color: var(--ink-muted);
+  }
+  dd {
+    margin: 0;
+    color: var(--ink);
+  }
+</style>

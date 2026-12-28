@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
+---
+
+<BaseLayout title="Blog — Astro Log">
+  <h1 class="h1 page-title">Blog</h1>
+  <div class="post-list">
+    {posts.map((post) => (
+      <article class="card">
+        <p class="data muted post-date">{formatDate(post.data.date)}</p>
+        <h2 class="h2">
+          <a href={`/blog/${post.id}`}>{post.data.title}</a>
+        </h2>
+        <p class="body muted">{post.data.summary}</p>
+      </article>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .page-title {
+    margin: 0 0 var(--space-4) 0;
+  }
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .post-date {
+    margin: 0 0 var(--space-1) 0;
+  }
+  article h2 {
+    margin: 0 0 var(--space-2) 0;
+  }
+  .muted {
+    color: var(--ink-muted);
+    margin: 0;
+  }
+</style>
